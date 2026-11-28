@@ -28,8 +28,36 @@ pub fn solve_part1(input: &str) -> String {
     password.to_string()
 }
 
-pub fn solve_part2(_input: &str) -> String {
-    "Not implemented".to_string()
+pub fn solve_part2(input: &str) -> String {
+    let mut position: i32 = 50;
+    let mut password: u32 = 0;
+
+    for line in input.lines() {
+        let line = line.trim();
+
+        if line.is_empty() {
+            continue;
+        }
+
+        let (direction, distance) = line.split_at(1);
+        let distance: i32 = distance.parse().unwrap();
+
+        let (first_zero, new_position) = match direction {
+            "L" => (position, (position - distance).rem_euclid(100)),
+            "R" => (100 - position, (position + distance).rem_euclid(100)),
+            _ => panic!("Invalid direction: {direction}"),
+        };
+
+        let first_zero = if first_zero == 0 { 100 } else { first_zero };
+
+        if distance >= first_zero {
+            password += (1 + (distance - first_zero) / 100) as u32;
+        }
+
+        position = new_position;
+    }
+
+    password.to_string()
 }
 
 #[cfg(test)]
@@ -54,6 +82,6 @@ L82"#;
 
     #[test]
     fn part2_example() {
-        assert_eq!(solve_part2(EXAMPLE), "");
+        assert_eq!(solve_part2(EXAMPLE), "6");
     }
 }
