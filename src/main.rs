@@ -39,5 +39,10 @@ fn main() {
     };
 
     // Execute the solution.
-    solutions::run(year, day, &puzzle_input);
+    let part1 = solutions::run_part1(year, day, &puzzle_input);
+    let part2 = solutions::run_part2(year, day, &puzzle_input);
+
+    println!("Day {day} - Advent of Code {year}");
+    println!("- Part 1: {part1}");
+    println!("- Part 2: {part2}");
 }
