@@ -6,20 +6,50 @@ mod solutions {
 }
 
 fn main() {
-    let arg = std::env::args().nth(1).expect("Usage: cargo run -- YYYYDD");
+    // Read argument string, looking for 202507 format
+    let mut args = std::env::args().skip(1);
+    // No argument found
+    let Some(arg) = args.next() else {
+        eprintln!("error: missing required argument: YYYYDD");
+        eprintln!("Usage: cargo run -- <YYYYDD>");
+        eprintln!("Try 'cargo run -- --help' for more information.");
+        std::process::exit(2);
+    };
 
+    // Help information
+    if arg == "--help" || arg == "-h" {
+        println!("Usage: cargo run -- <YYYYDD>");
+        println!();
+        println!("Run an Advent of Code solution for the given year and day.");
+        println!();
+        println!("Arguments:");
+        println!("  <YYYYDD>  Puzzle year and day, for example 202513");
+        println!();
+        println!("Options:");
+        println!("  -h, --help  Print help information");
+        return;
+    }
+
+    // Verify that the argumewnt is a string of digits and has the correct length.
+    // Require a six-digit YYYYDD argument before using it to select a day.
     if arg.len() != 6 || !arg.chars().all(|c| c.is_ascii_digit()) {
         eprintln!("Invalid format. Expected YYYYDD (e.g. 202513).");
         std::process::exit(1);
     }
 
+    // Parse the argument into a year and day.
     let puzzle: u32 = arg.parse().expect("Invalid puzzle format");
 
+    // Split the puzzle into year and day.
     let year = puzzle / 100;
     let day = puzzle % 100;
 
-    if !(1..=25).contains(&day) {
-        eprintln!("Invalid day: {day:02}. Day must be between 01 and 25.");
+    // AoC 2025 and later have 12 days; earlier years have up to 25.
+    let max_day = if year < 2025 { 25 } else { 12 };
+
+    // AoC 2025 and later have 12 days; earlier years have up to 25.
+    if !(1..=max_day).contains(&day) {
+        eprintln!("Invalid day: {day:02}. Day must be between 01 and {max_day:02}.");
         std::process::exit(1);
     }
 
