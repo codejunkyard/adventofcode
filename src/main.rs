@@ -5,20 +5,33 @@ mod solutions {
     include!(concat!(env!("OUT_DIR"), "/solutions.rs"));
 }
 
-fn main() {
+mod commands;
+
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
     // Read argument string, looking for 202507 format
     let mut args = std::env::args().skip(1);
+
     // No argument found
     let Some(arg) = args.next() else {
         eprintln!("error: missing required argument: YYYYDD");
-        eprintln!("Usage: cargo run -- <YYYYDD>");
+        eprintln!("Usage:");
+        eprintln!("  cargo run -- <YYYYDD>");
+        eprintln!("  cargo run -- create <YYYYDD>");
         eprintln!("Try 'cargo run -- --help' for more information.");
-        std::process::exit(2);
+        //std::process::exit(2);
+        return ExitCode::from(2);
     };
 
     // Help information
     if arg == "--help" || arg == "-h" {
-        println!("Usage: cargo run -- <YYYYDD>");
+        println!("Usage:");
+        println!("  cargo run -- <YYYYDD>");
+        println!("  cargo run -- create <YYYYDD>");
+        println!();
+        println!("Commands:");
+        println!("  create <YYYYDD>  Create a new solution file");
         println!();
         println!("Run an Advent of Code solution for the given year and day.");
         println!();
@@ -27,7 +40,23 @@ fn main() {
         println!();
         println!("Options:");
         println!("  -h, --help  Print help information");
-        return;
+    }
+
+    // Command dispatch
+    if arg == "create" {
+        let Some(puzzle) = args.next() else {
+            eprintln!("error: missing puzzle identifier");
+            eprintln!("Usage: cargo run -- create <YYYYDD>");
+            std::process::exit(2);
+        };
+
+        return match crate::commands::create(&puzzle) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("error: {error}");
+                ExitCode::FAILURE
+            }
+        };
     }
 
     // Verify that the argumewnt is a string of digits and has the correct length.
@@ -75,4 +104,6 @@ fn main() {
     println!("Day {day} - Advent of Code {year}");
     println!("- Part 1: {part1}");
     println!("- Part 2: {part2}");
+
+    return ExitCode::SUCCESS;
 }
