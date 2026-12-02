@@ -28,7 +28,7 @@ pub fn create(year_day: &str) -> Result<(), String> {
     }
 
     let template = format!(
-        r#"// Advent of Code {year} - Day {day:02}
+        r##"// Advent of Code {year} - Day {day:02}
 
 pub fn solve_part1(_input: &str) -> String {{
     "Not implemented".to_string()
@@ -37,7 +37,24 @@ pub fn solve_part1(_input: &str) -> String {{
 pub fn solve_part2(_input: &str) -> String {{
     "Not implemented".to_string()
 }}
-"#
+
+#[cfg(test)]
+mod tests {{
+    use super::*;
+
+    const SAMPLE_INPUT: &str = r#"Not implemented"#;
+
+    #[test]
+    fn part1_example() {{
+        assert_eq!(solve_part1(SAMPLE_INPUT), "Not implemented");
+    }}
+
+    #[test]
+    fn part2_example() {{
+        assert_eq!(solve_part2(SAMPLE_INPUT), "Not implemented");
+    }}
+}}
+"##
     );
 
     fs::write(&file_path, template).map_err(|e| format!("Could not create solution: {e}"))?;
